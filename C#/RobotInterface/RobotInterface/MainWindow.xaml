@@ -30,7 +30,7 @@
         <StackPanel Orientation="Horizontal" Grid.ColumnSpan="2" Grid.Row = "1" HorizontalAlignment="Center" VerticalAlignment="Center">
             <Button x:Name="buttonEnvoyer" Content="Envoyer" Width="100" Height="30" Click="buttonEnvoyer_Click" Margin = "5,0,20,0"/>
             <Button x:Name="buttonClear" Content=" Clear " Width="100" Height="30" Click="buttonClear_Click" Margin = "5,0,20,0"/>
-            <Button x:Name="buttonTest" Content=" Test " Width="100" Height="30" Margin = "5,0,20,0"/>
+            <Button x:Name="buttonTest" Content=" Test " Width="100" Height="30" Margin = "5,0,20,0" Click="buttonTest_Click"/>
         </StackPanel>
 
     </Grid>
