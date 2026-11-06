@@ -17,6 +17,8 @@ int ADCValue2;
 unsigned char stateRobot;
 unsigned char nextStateRobot = 0;
 
+int OLDSW1 = 0;
+
 //void SetNextRobotStateInAutomaticMode() {
 //    unsigned char positionObstacle1 = PAS_D_OBSTACLE;
 //    unsigned char positionObstacle2 = PAS_D_OBSTACLE;
@@ -272,50 +274,61 @@ unsigned char nextStateRobot = 0;
 
 void smartvitesse() {
 
-    if (robotState.distanceTelemetreDroit > 30 &&
-            robotState.distanceTelemetreGauche2 > 30 &&
-            robotState.distanceTelemetreCentre > 30 &&            
-            robotState.distanceTelemetreDroite2 > 30 &&
-            robotState.distanceTelemetreGauche > 30) {
+    if (robotState.distanceTelemetreDroit > 25 && /// si pas d'obstacle on avance tout droit 
+            robotState.distanceTelemetreGauche2 > 25 &&
+            robotState.distanceTelemetreCentre > 25 &&            
+            robotState.distanceTelemetreDroite2 > 25 &&
+            robotState.distanceTelemetreGauche > 25) {
 
         PWMSetSpeedConsigne(-25, MOTEUR_DROIT);
         PWMSetSpeedConsigne(25, MOTEUR_GAUCHE);
-    } else if(robotState.distanceTelemetreCentre < 20) {
+    } else if(robotState.distanceTelemetreCentre < 20) { /// si obstacle au centre on tourne sur nous même 
              PWMSetSpeedConsigne(15, MOTEUR_GAUCHE);
              PWMSetSpeedConsigne(15, MOTEUR_DROIT);
+             
+             
     }else{
 
         
-        float coef_G2 = robotState.distanceTelemetreGauche2 / 30;
-        float coef_G1 = robotState.distanceTelemetreGauche / 30;
+        float coef_G2 = robotState.distanceTelemetreGauche2 / 25;  // coef gauche 2 
+        float coef_G1 = robotState.distanceTelemetreGauche / 30;  // coef gauche 
 
         //    robotState.distanceTelemetreCentre
 
-        float coef_D1 = robotState.distanceTelemetreDroit / 30;
-        float coef_D2 = robotState.distanceTelemetreDroite2 / 30;
+        float coef_D1 = robotState.distanceTelemetreDroit / 25; // coef droit 
+        float coef_D2 = robotState.distanceTelemetreDroite2 / 30; // coef droit 2 
 
-        float coef_D = coef_D2 * coef_D1;
-        float coef_G = coef_G1 * coef_G2;
+        float coef_D = coef_D2 * coef_D1; // union des coefs droit 
+        float coef_G = coef_G1 * coef_G2; // union des coefs gauche 
 
-        int VD = 25 * coef_G;
-        int VG = 25 * coef_D;
+        int VD = 25 * coef_G; // def vitesse moteur gauche (vitesse_max * coef_X)
+        int VG = 25 * coef_D; // 
 
         if (coef_D > 1 && coef_G > 1) {
-            PWMSetSpeedConsigne(0, MOTEUR_DROIT);
-            PWMSetSpeedConsigne(0, MOTEUR_GAUCHE);
+            PWMSetSpeedConsigne(0, MOTEUR_DROIT); // évite d'appliquer la vitesse si coef > 1 
+            PWMSetSpeedConsigne(0, MOTEUR_GAUCHE); // 
 
             return;
-        } else if (coef_D < 1 && coef_G > 1) {
+        } else if (coef_D < 0.2 && coef_G < 0.2){
             
-             PWMSetSpeedConsigne(VG, MOTEUR_GAUCHE);
-             PWMSetSpeedConsigne(-15, MOTEUR_DROIT); 
+             PWMSetSpeedConsigne(15, MOTEUR_GAUCHE); //  obstacle droite 
+             PWMSetSpeedConsigne(15, MOTEUR_DROIT);            
             
-        }else if (coef_D > 1 && coef_G < 1){
-            PWMSetSpeedConsigne(15, MOTEUR_GAUCHE);
+        }else if (coef_D <= 1 && coef_G >= 1) {
+            
+             PWMSetSpeedConsigne(VG, MOTEUR_GAUCHE); //  obstacle droite 
+             PWMSetSpeedConsigne(-25, MOTEUR_DROIT); // 
+              
+             
+            
+        }else if (coef_D >= 1 && coef_G <= 1){
+            PWMSetSpeedConsigne(25, MOTEUR_GAUCHE); // obstacle gauche 
              PWMSetSpeedConsigne(-VD, MOTEUR_DROIT); 
-        }else if (coef_D < 1 && coef_G < 1){
-            PWMSetSpeedConsigne(-VD, MOTEUR_DROIT);
-            PWMSetSpeedConsigne(VG, MOTEUR_GAUCHE);
+             
+
+        }else if (coef_D <= 1 && coef_G <= 1){
+            PWMSetSpeedConsigne(-VD, MOTEUR_DROIT); // attention peut être inutil 
+            PWMSetSpeedConsigne(VG, MOTEUR_GAUCHE); // 
         }
     }
 }
@@ -329,8 +342,7 @@ int main(void) {
     InitADC1();
     InitTimer1();
     InitTimer23();
-    InitTimer4();
-    InitPWM();
+
 
     //PWMSetSpeedConsigne(0, 0);
     //PWMSetSpeed(0, 1); // PWMH : 10 = 12%, 50 = 52% donc c'est la valeur du PWM + 2% d'écart
@@ -340,13 +352,15 @@ int main(void) {
 
     // Boucle Principale
     while (1) {
-        //        if (ADCIsConversionFinished()) {
-        //            ADCClearConversionFinishedFlag();
-        //            unsigned int * result = ADCGetResult();
-        //            ADCValue0 = result[0]; // capteur milieur droite 
-        //            ADCValue1 = result[1]; // capteur milieu 
-        //            ADCValue2 = result[2]; // capteur milieu gauche 
-        //        }
+        
+while(timestamp <= 60000){
+        
+        if (!SW1 && OLDSW1) {
+            InitPWM();
+             InitTimer4();
+        }
+        OLDSW1 = SW1;
+        
         if (ADCIsConversionFinished() == 1) {
             ADCClearConversionFinishedFlag(); // sur la courbe fournie par la documentation les distance >= 5 cm varie énormement et sont égale a des valeur surpérieur 
             unsigned int * result = ADCGetResult();
@@ -362,7 +376,9 @@ int main(void) {
             robotState.distanceTelemetreGauche2 = 34 / volts - 5; // droit 2 0
         }
 
+}
 
+break;
 
 
     } // fin main

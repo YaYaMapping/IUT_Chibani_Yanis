@@ -32,6 +32,8 @@ void InitIO()
     _TRISH3 = 0; //LED Verte 2
     _TRISA0 = 0; //LED Blanche 2
     
+    _TRISH0 = 1;
+    
     
 
     

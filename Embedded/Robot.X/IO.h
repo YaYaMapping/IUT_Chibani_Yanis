@@ -14,6 +14,8 @@
 #define LED_ROUGE_2 _LATA10
 #define LED_VERTE_2 _LATH3
 
+#define SW1 _RH0
+
 // Prototypes fonctions
 void InitIO();
 void LockIO();
