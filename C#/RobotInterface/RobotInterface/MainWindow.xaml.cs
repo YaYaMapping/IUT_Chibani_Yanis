@@ -1,4 +1,5 @@
 ﻿using System.IO.Ports;
+using System.Numerics;
 using System.Text;
 using System.Windows;
 using System.Windows.Controls;
@@ -47,10 +48,18 @@ namespace RobotInterface
         {
             if (robot.receivedText != "")
             {
-                TextBoxRéception.Text += "Reçu : " + robot.receivedText;
-                robot.receivedText = "";
+                // TextBoxRéception.Text += "Reçu : " + robot.receivedText;
+                // robot.receivedText = "";
             }
+            while (robot.byteListReceived.Count > 0)
+            {
+                byte donnee = robot.byteListReceived.Dequeue();
 
+                byte[] tableau_donnee = new byte[4];
+
+
+                TextBoxRéception.Text += " 0x" + donnee.ToString("X2");
+            }
          
 
         }
