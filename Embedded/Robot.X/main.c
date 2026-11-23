@@ -9,6 +9,7 @@
 #include "Toolbox.h"
 #include "ADC.h"
 #include "main.h"
+#include "UART.h"
 
 int ADCValue0;
 int ADCValue1;
@@ -276,22 +277,22 @@ void smartvitesse() {
 
     if (robotState.distanceTelemetreDroit > 25 && /// si pas d'obstacle on avance tout droit 
             robotState.distanceTelemetreGauche2 > 25 &&
-            robotState.distanceTelemetreCentre > 25 &&            
+            robotState.distanceTelemetreCentre > 25 &&
             robotState.distanceTelemetreDroite2 > 25 &&
             robotState.distanceTelemetreGauche > 25) {
 
         PWMSetSpeedConsigne(-25, MOTEUR_DROIT);
         PWMSetSpeedConsigne(25, MOTEUR_GAUCHE);
-    } else if(robotState.distanceTelemetreCentre < 20) { /// si obstacle au centre on tourne sur nous même 
-             PWMSetSpeedConsigne(15, MOTEUR_GAUCHE);
-             PWMSetSpeedConsigne(15, MOTEUR_DROIT);
-             
-             
-    }else{
+    } else if (robotState.distanceTelemetreCentre < 20) { /// si obstacle au centre on tourne sur nous même 
+        PWMSetSpeedConsigne(15, MOTEUR_GAUCHE);
+        PWMSetSpeedConsigne(15, MOTEUR_DROIT);
 
-        
-        float coef_G2 = robotState.distanceTelemetreGauche2 / 25;  // coef gauche 2 
-        float coef_G1 = robotState.distanceTelemetreGauche / 30;  // coef gauche 
+
+    } else {
+
+
+        float coef_G2 = robotState.distanceTelemetreGauche2 / 25; // coef gauche 2 
+        float coef_G1 = robotState.distanceTelemetreGauche / 30; // coef gauche 
 
         //    robotState.distanceTelemetreCentre
 
@@ -309,24 +310,24 @@ void smartvitesse() {
             PWMSetSpeedConsigne(0, MOTEUR_GAUCHE); // 
 
             return;
-        } else if (coef_D < 0.2 && coef_G < 0.2){
-            
-             PWMSetSpeedConsigne(15, MOTEUR_GAUCHE); //  obstacle droite 
-             PWMSetSpeedConsigne(15, MOTEUR_DROIT);            
-            
-        }else if (coef_D <= 1 && coef_G >= 1) {
-            
-             PWMSetSpeedConsigne(VG, MOTEUR_GAUCHE); //  obstacle droite 
-             PWMSetSpeedConsigne(-25, MOTEUR_DROIT); // 
-              
-             
-            
-        }else if (coef_D >= 1 && coef_G <= 1){
-            PWMSetSpeedConsigne(25, MOTEUR_GAUCHE); // obstacle gauche 
-             PWMSetSpeedConsigne(-VD, MOTEUR_DROIT); 
-             
+        } else if (coef_D < 0.2 && coef_G < 0.2) {
 
-        }else if (coef_D <= 1 && coef_G <= 1){
+            PWMSetSpeedConsigne(15, MOTEUR_GAUCHE); //  obstacle droite 
+            PWMSetSpeedConsigne(15, MOTEUR_DROIT);
+
+        } else if (coef_D <= 1 && coef_G >= 1) {
+
+            PWMSetSpeedConsigne(VG, MOTEUR_GAUCHE); //  obstacle droite 
+            PWMSetSpeedConsigne(-25, MOTEUR_DROIT); // 
+
+
+
+        } else if (coef_D >= 1 && coef_G <= 1) {
+            PWMSetSpeedConsigne(25, MOTEUR_GAUCHE); // obstacle gauche 
+            PWMSetSpeedConsigne(-VD, MOTEUR_DROIT);
+
+
+        } else if (coef_D <= 1 && coef_G <= 1) {
             PWMSetSpeedConsigne(-VD, MOTEUR_DROIT); // attention peut être inutil 
             PWMSetSpeedConsigne(VG, MOTEUR_GAUCHE); // 
         }
@@ -352,33 +353,37 @@ int main(void) {
 
     // Boucle Principale
     while (1) {
-        
-while(timestamp <= 60000){
-        
-        if (!SW1 && OLDSW1) {
-            InitPWM();
-             InitTimer4();
-        }
-        OLDSW1 = SW1;
-        
-        if (ADCIsConversionFinished() == 1) {
-            ADCClearConversionFinishedFlag(); // sur la courbe fournie par la documentation les distance >= 5 cm varie énormement et sont égale a des valeur surpérieur 
-            unsigned int * result = ADCGetResult();
-            float volts = ((float) result [1])* 3.3 / 4096;
-            robotState.distanceTelemetreGauche = 34 / volts - 5; // gauche 2 1
-            volts = ((float) result [2])* 3.3 / 4096;
-            robotState.distanceTelemetreCentre = 34 / volts - 5; // gauche 2 
-            volts = ((float) result [3])* 3.3 / 4096;
-            robotState.distanceTelemetreDroit = 34 / volts - 5; //centre 3
-            volts = ((float) result [4])* 3.3 / 4096;
-            robotState.distanceTelemetreDroite2 = 34 / volts - 5; // droit 4 
-            volts = ((float) result [0])* 3.3 / 4096;
-            robotState.distanceTelemetreGauche2 = 34 / volts - 5; // droit 2 0
+
+        while (timestamp <= 60000) {
+
+            if (!SW1 && OLDSW1) {
+                InitPWM();
+                InitTimer4();
+            }
+            OLDSW1 = SW1;
+
+            if (ADCIsConversionFinished() == 1) {
+                ADCClearConversionFinishedFlag(); // sur la courbe fournie par la documentation les distance >= 5 cm varie énormement et sont égale a des valeur surpérieur 
+                unsigned int * result = ADCGetResult();
+                float volts = ((float) result [1])* 3.3 / 4096;
+                robotState.distanceTelemetreGauche = 34 / volts - 5; // gauche 2 1
+                volts = ((float) result [2])* 3.3 / 4096;
+                robotState.distanceTelemetreCentre = 34 / volts - 5; // gauche 2 
+                volts = ((float) result [3])* 3.3 / 4096;
+                robotState.distanceTelemetreDroit = 34 / volts - 5; //centre 3
+                volts = ((float) result [4])* 3.3 / 4096;
+                robotState.distanceTelemetreDroite2 = 34 / volts - 5; // droit 4 
+                volts = ((float) result [0])* 3.3 / 4096;
+                robotState.distanceTelemetreGauche2 = 34 / volts - 5; // droit 2 0
+            }
+
         }
 
-}
+        SendMessageDirect((unsigned char*) "Bonjour", 7);
+        __delay32(40000000);
 
-break;
+
+        break;
 
 
     } // fin main

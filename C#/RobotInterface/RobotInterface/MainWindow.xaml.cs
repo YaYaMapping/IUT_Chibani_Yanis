@@ -55,8 +55,7 @@ namespace RobotInterface
             {
                 byte donnee = robot.byteListReceived.Dequeue();
 
-                byte[] tableau_donnee = new byte[4];
-
+               
 
                 TextBoxRéception.Text += " 0x" + donnee.ToString("X2");
             }
