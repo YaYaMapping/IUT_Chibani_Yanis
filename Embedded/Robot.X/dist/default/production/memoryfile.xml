@@ -11,8 +11,8 @@
     <memory name="program">
       <units>bytes</units>
       <length>524544</length>
-      <used>8982</used>
-      <free>515562</free>
+      <used>8922</used>
+      <free>515622</free>
     </memory>
   </executable>
 </project>

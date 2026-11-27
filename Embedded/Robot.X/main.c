@@ -340,8 +340,12 @@ int main(void) {
 
     // Configuration des input et output (IO)
     InitIO();
+
     InitADC1();
+    InitPWM();
+    InitUART();
     InitTimer1();
+    InitTimer4();
     InitTimer23();
 
 
@@ -354,37 +358,31 @@ int main(void) {
     // Boucle Principale
     while (1) {
 
-        while (timestamp <= 60000) {
+        //        while (timestamp <= 60000) {
+        //
+        //            if (!SW1 && OLDSW1) {
+        //                
+        //                
+        //            }
+        //            OLDSW1 = SW1;
 
-            if (!SW1 && OLDSW1) {
-                InitPWM();
-                InitTimer4();
-            }
-            OLDSW1 = SW1;
+        if (ADCIsConversionFinished() == 1) {
+            ADCClearConversionFinishedFlag(); // sur la courbe fournie par la documentation les distance >= 5 cm varie énormement et sont égale a des valeur surpérieur 
+            unsigned int * result = ADCGetResult();
+            float volts = ((float) result [1])* 3.3 / 4096;
+            robotState.distanceTelemetreGauche = 34 / volts - 5; // gauche 2 1
+            volts = ((float) result [2])* 3.3 / 4096;
+            robotState.distanceTelemetreCentre = 34 / volts - 5; // gauche 2 
+            volts = ((float) result [3])* 3.3 / 4096;
+            robotState.distanceTelemetreDroit = 34 / volts - 5; //centre 3
+            volts = ((float) result [4])* 3.3 / 4096;
+            robotState.distanceTelemetreDroite2 = 34 / volts - 5; // droit 4 
+            volts = ((float) result [0])* 3.3 / 4096;
+            robotState.distanceTelemetreGauche2 = 34 / volts - 5; // droit 2 0
 
-            if (ADCIsConversionFinished() == 1) {
-                ADCClearConversionFinishedFlag(); // sur la courbe fournie par la documentation les distance >= 5 cm varie énormement et sont égale a des valeur surpérieur 
-                unsigned int * result = ADCGetResult();
-                float volts = ((float) result [1])* 3.3 / 4096;
-                robotState.distanceTelemetreGauche = 34 / volts - 5; // gauche 2 1
-                volts = ((float) result [2])* 3.3 / 4096;
-                robotState.distanceTelemetreCentre = 34 / volts - 5; // gauche 2 
-                volts = ((float) result [3])* 3.3 / 4096;
-                robotState.distanceTelemetreDroit = 34 / volts - 5; //centre 3
-                volts = ((float) result [4])* 3.3 / 4096;
-                robotState.distanceTelemetreDroite2 = 34 / volts - 5; // droit 4 
-                volts = ((float) result [0])* 3.3 / 4096;
-                robotState.distanceTelemetreGauche2 = 34 / volts - 5; // droit 2 0
-            }
-
+            //SendMessageDirect((unsigned char*) "Bonjour", 7);
+            
         }
-
-        SendMessageDirect((unsigned char*) "Bonjour", 7);
-        __delay32(40000000);
-
-
-        break;
-
 
     } // fin main
 }
