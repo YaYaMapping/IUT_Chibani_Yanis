@@ -10,6 +10,7 @@
 #include "ADC.h"
 #include "main.h"
 #include "UART.h"
+#include "CB_TX1.h"
 
 int ADCValue0;
 int ADCValue1;
@@ -342,7 +343,7 @@ int main(void) {
     InitIO();
 
     InitADC1();
-    InitPWM();
+    //InitPWM();
     InitUART();
     InitTimer1();
     InitTimer4();
@@ -381,7 +382,7 @@ int main(void) {
             robotState.distanceTelemetreGauche2 = 34 / volts - 5; // droit 2 0
 
             //SendMessageDirect((unsigned char*) "Bonjour", 7);
-            
+            SendMessage("Bonjour",7);
         }
 
     } // fin main
