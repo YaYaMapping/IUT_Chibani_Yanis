@@ -115,7 +115,7 @@ namespace RobotInterface
             for(int i = 0; i < byteList.Length; i++)
             {
                 byteList[i] = (byte)(i*2);
-                TextBoxRéception.Text += byteList[i];
+                //TextBoxRéception.Text += byteList[i];
             }
             serialPort1.Write(byteList, 0, byteList.Length);
 

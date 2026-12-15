@@ -381,9 +381,10 @@ int main(void) {
             volts = ((float) result [0])* 3.3 / 4096;
             robotState.distanceTelemetreGauche2 = 34 / volts - 5; // droit 2 0
 
-            //SendMessageDirect((unsigned char*) "Bonjour", 7);
+
             SendMessage("Bonjour",7);
-        }
+            __delay32(1000);
+        }   
 
     } // fin main
 }
