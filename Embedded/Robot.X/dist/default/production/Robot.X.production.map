@@ -25,7 +25,7 @@ Command:
   build/default/production/CB_RX1.o \
   --local-stack \
   --defsym=__MPLAB_BUILD=1 \
-  -Tp33EP512MU814.0000f658.00 \
+  -Tp33EP512MU814.00009fbc.00 \
   --stack=16 \
   --check-sections \
   --data-init \

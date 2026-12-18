@@ -57,10 +57,10 @@ int CB_RX1_GetDataSize(void) {
     //return size of data stored in circular buffer
     int dataSize;
 
-    if (cbRx1Tail < cbRx1Head) {
-        dataSize = (cbRx1Head - 1) - cbRx1Tail;
-    } else if (cbRx1Tail > cbRx1Head) {
-        dataSize = CBRX1_BUFFER_SIZE - (cbRx1Tail - 1) - (cbRx1Head - 1);
+    if ( cbRx1Head >= cbRx1Tail) {
+        dataSize = cbRx1Head - cbRx1Tail;
+    } else {
+        dataSize = CBRX1_BUFFER_SIZE - (cbRx1Tail - cbRx1Head);
     }
     
     return dataSize;
